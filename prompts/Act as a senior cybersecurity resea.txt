@@ -1,0 +1,65 @@
+Act as a senior cybersecurity research analyst and data scientist. I am participating in 
+Smart India Hackathon (SIH) with the problem statement: "Predictive Analytics Framework 
+for Cybercrime Hotspot Mapping and Financial Fraud Prevention."
+
+Help me complete a rigorous information-gathering phase that will form my idea 
+presentation (PPT). Structure your response in the following 8 sections with specific, 
+citable facts (include years, organization names, and where possible paper/system names):
+
+1. DOMAIN BACKGROUND
+   - Current cybercrime and financial fraud landscape in India: latest statistics from 
+     NCRB "Crime in India", NCRP (National Cyber Crime Reporting Portal), I4C, and RBI 
+     annual fraud reports (UPI fraud, phishing, digital arrest scams, card fraud).
+   - Global context: FBI IC3 (US), Action Fraud (UK), Europol IOCTA reports.
+   - Why predictive hotspot mapping + fraud prevention is a national priority.
+
+2. LITERATURE REVIEW (State of the Art)
+   - Crime hotspot prediction research: Kernel Density Estimation (KDE), Getis-Ord Gi*, 
+     spatio-temporal models, emerging hotspot analysis, LSTM/Transformer-based crime 
+     forecasting, ST-DBSCAN.
+   - Financial fraud detection research: supervised models (XGBoost, Random Forest, 
+     neural networks), unsupervised/anomaly detection (Isolation Forest, autoencoders), 
+     graph-based fraud detection, concept drift handling.
+   - Summarize 12–15 key papers/systems with year and one-line finding each.
+
+3. EXISTING SYSTEMS / PRIOR WORK
+   - India: NCRP, I4C, RBI's fraud monitoring frameworks, state cyber cells, bank 
+     internal fraud engines.
+   - Commercial: FICO Falcon, SAS Fraud Management, Feedzai, Featurespace, NICE Actimize.
+   - Predictive policing systems: PredPol (and its documented controversies/bias), 
+     Chicago SSL (why it was shut down), CompStat.
+   - For each: what it does, what data it uses, and its limitations.
+
+4. GAP ANALYSIS (this is my innovation space)
+   - Absence of a unified open framework combining spatial hotspot prediction with 
+     financial fraud typology detection.
+   - Real-time open-source intelligence (OSINT) not integrated into crime mapping.
+   - Explainability gaps (black-box models unusable by law enforcement).
+   - Data silos between banks, telcos, portals, and police.
+
+5. DATA SOURCES & DATASETS
+   - Government: NCRP, NCRB, CERT-In advisories, RBI fraud statistics, data.gov.in.
+   - ML datasets: Kaggle Credit Card Fraud (European cardholders), IEEE-CIS Fraud 
+     Detection, PaySim (synthetic mobile money), UCI ML repository fraud datasets.
+   - Scrapeable sources: cybercrime news via Google News RSS, GDELT project, 
+     scam-reporting forums, CERT-In alerts, social media chatter.
+   - Legal constraints: DPDP Act 2023, IT Act 2000, robots.txt compliance, ToS limits.
+
+6. ALGORITHMIC FOUNDATION (recommended architecture)
+   - Hotspot engine: KDE + Getis-Ord Gi* for spatial clustering, LSTM/Prophet for 
+     temporal forecasting, geo-hashing for grid mapping.
+   - Fraud engine: feature engineering (transaction velocity, device fingerprints, 
+     graph features), SMOTE/cost-sensitive learning for class imbalance, SHAP for 
+     explainability.
+   - Fusion layer: linking predicted hotspots with dominant fraud typologies per region.
+
+7. REGULATORY & ETHICAL CONSIDERATIONS
+   - RBI Master Directions on fraud risk management, DPDP Act 2023 compliance.
+   - Bias/fairness in predictive policing (cite PredPol criticism) and how to mitigate.
+
+8. PPT DELIVERABLE
+   - Give me a 14-slide outline: slide titles, 3–4 bullet points per slide, suggested 
+   visuals (charts, architecture diagrams, maps), and 2-line speaker notes per slide.
+   - Include one comparison table: "Existing systems vs. Our framework."
+
+Be specific and factual. Flag anything uncertain so I can verify it independently.

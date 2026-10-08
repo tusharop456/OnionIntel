@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Scraped / CTI data
+outputs/
+evidence/
+quarantine/
+media/
+
+# Logs
+*.log
+logs/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Coverage/cache
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Temp
+*.tmp
+*.temp

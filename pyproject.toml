@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-scraper"
+version = "0.1.0"
+description = "Autonomous Deep Scraper: Stealth web discovery, extraction, and structured reporting CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Deep Scraper Team" }
+]
+dependencies = [
+    "scrapling[all]>=0.2.9",
+    "ddgs>=9.0.0",
+    "curl_cffi>=0.7.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "rich>=13.0.0",
+    "typer>=0.9.0",
+    "trafilatura>=2.0.0",
+    "markdownify>=0.11.0",
+    "beautifulsoup4>=4.12.0",
+    "python-dotenv>=1.0.0",
+    "requests[socks]>=2.31.0",
+    "urllib3>=2.8.0",
+]
+
+[project.scripts]
+scraper = "main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"

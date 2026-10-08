@@ -1,0 +1,9 @@
+---
+limit: 5
+no_json: true
+single_file: true
+---
+
+# Autonomous AI Agents & Task Orchestration in 2026
+- Core focus: Multi-agent frameworks, tool usage, self-healing code loops, memory architectures
+- Practical enterprise use cases and production deployment bottlenecks
