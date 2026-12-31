@@ -585,7 +585,7 @@ def scrape_cmd(
                 from storage.database import CTIDatabase
                 from modules.cti.ioc import IOCExtractor
                 from modules.cti.media import extract_media_references, MediaDownloader
-                from modules.cti.change_detector import ChangeDetector
+                from modules.cti.snapshots import record_snapshot
                 from modules.cti.correlation import CorrelationEngine
 
                 effective_db_path = db_path or Path("evidence/cti_intel.db")
@@ -599,7 +599,6 @@ def scrape_cmd(
                     tor_proxy=tor_proxy,
                 )
                 ioc_extractor = IOCExtractor()
-                change_detector = ChangeDetector()
                 media_downloader = (
                     MediaDownloader(
                         quarantine_dir=effective_db_path.parent / "quarantine",
@@ -681,40 +680,16 @@ def scrape_cmd(
                         )
                         page_id = cti_db.upsert_page(site_id=site_id, canonical_url=url, now=now_iso)
 
-                        # Change detection vs previous snapshot
-                        prev_snap = cti_db.get_latest_snapshot(page_id)
-                        old_text = prev_snap["title"] if prev_snap else None
-                        change_events = change_detector.compare(
-                            old_text=old_text,
-                            new_text=article.content_markdown or article.preview_text,
-                            old_title=prev_snap["title"] if prev_snap else None,
-                            new_title=article.title,
-                            new_iocs={f"{i.indicator_type.value}:{i.normalized_value}" for i in extracted_iocs},
-                            old_http_status=prev_snap["http_status"] if prev_snap else None,
-                            new_http_status=fetch_res.status_code,
-                        )
-                        total_changes_detected += len(change_events)
-                        for ch_ev in change_events:
-                            cti_db.insert_change_event(
-                                page_id=page_id,
-                                event_type=ch_ev.event_type,
-                                detected_at=now_iso,
-                                old_snapshot_id=prev_snap["id"] if prev_snap else None,
-                                metadata=ch_ev.metadata,
-                            )
-
-                        content_sha = hashlib.sha256(fetch_res.html.encode("utf-8")).hexdigest() if fetch_res.html else None
-                        norm_sha = hashlib.sha256(article.content_markdown.encode("utf-8")).hexdigest() if article.content_markdown else None
-                        cti_db.insert_snapshot(
-                            page_id=page_id,
-                            crawl_run_id=crawl_run_id,
-                            retrieved_at=now_iso,
-                            content_sha256=content_sha,
-                            normalized_text_sha256=norm_sha,
-                            http_status=fetch_res.status_code,
-                            title=article.title,
+                        changes = record_snapshot(
+                            cti_db, page_id=page_id, run_id=crawl_run_id, timestamp=now_iso,
+                            text=article.content_markdown if article.status == ExtractionStatus.SUCCESS else None,
+                            indicators={f"{i.indicator_type.value}:{i.normalized_value}" for i in extracted_iocs},
+                            title=article.title, http_status=fetch_res.status_code,
                             word_count=article.word_count,
+                            content_sha=hashlib.sha256(fetch_res.html.encode("utf-8")).hexdigest()
+                            if fetch_res.html else None,
                         )
+                        total_changes_detected += len(changes)
 
                         for ioc in extracted_iocs:
                             ind_id = cti_db.upsert_indicator(

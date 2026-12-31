@@ -224,6 +224,11 @@ class CTIDatabase:
                 logger.debug(
                     "CTIDatabase: schema v%d OK at %s", current_version, self.db_path
                 )
+            # NULL indicates a legacy snapshot or an unavailable extraction.
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(page_snapshots)")}
+            if "comparison_iocs" not in columns:
+                conn.execute("ALTER TABLE page_snapshots ADD COLUMN comparison_iocs TEXT")
+                conn.commit()
             # Ensure crawl_runs has status column for backward-compatibility
             try:
                 conn.execute("ALTER TABLE crawl_runs ADD COLUMN status TEXT DEFAULT 'completed'")
@@ -353,21 +358,46 @@ class CTIDatabase:
         http_status: Optional[int],
         title: Optional[str],
         word_count: int,
+        comparison_iocs: Optional[set[str]] = None,
     ) -> int:
         with self._transaction() as conn:
             cur = conn.execute(
                 """
                 INSERT INTO page_snapshots
                     (page_id, crawl_run_id, retrieved_at, content_sha256,
-                     normalized_text_sha256, http_status, title, word_count)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                     normalized_text_sha256, http_status, title, word_count, comparison_iocs)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     page_id, crawl_run_id, retrieved_at, content_sha256,
                     normalized_text_sha256, http_status, title, word_count,
+                    json.dumps(sorted(comparison_iocs)) if comparison_iocs is not None else None,
                 ),
             )
             return cur.lastrowid  # type: ignore[return-value]
+
+    def comparison_baseline(self, page_id: int) -> tuple[Optional[sqlite3.Row], set[str]]:
+        """Skip extraction gaps. Older writers linked observations by run and timestamp."""
+        conn = self._connect()
+        try:
+            row = conn.execute("""
+                SELECT * FROM page_snapshots
+                WHERE page_id = ? AND normalized_text_sha256 IS NOT NULL
+                  AND (http_status IS NULL OR http_status < 400)
+                ORDER BY retrieved_at DESC, id DESC LIMIT 1
+            """, (page_id,)).fetchone()
+            if row is None:
+                return None, set()
+            if row["comparison_iocs"] is not None:
+                return row, set(json.loads(row["comparison_iocs"]))
+            observations = conn.execute("""
+                SELECT i.type, i.normalized_value FROM indicator_observations io
+                JOIN indicators i ON i.id = io.indicator_id
+                WHERE io.page_id = ? AND io.crawl_run_id IS ? AND io.observed_at = ?
+            """, (page_id, row["crawl_run_id"], row["retrieved_at"]))
+            return row, {f"{kind}:{value}" for kind, value in observations}
+        finally:
+            conn.close()
 
     def get_latest_snapshot(self, page_id: int) -> Optional[sqlite3.Row]:
         """Return the most recent snapshot for a page, or None."""
@@ -377,7 +407,7 @@ class CTIDatabase:
                 """
                 SELECT * FROM page_snapshots
                 WHERE page_id = ?
-                ORDER BY retrieved_at DESC
+                ORDER BY retrieved_at DESC, id DESC
                 LIMIT 1
                 """,
                 (page_id,),

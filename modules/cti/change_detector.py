@@ -121,6 +121,9 @@ class ChangeDetector:
         new_media_hashes: Optional[set[str]] = None,
         old_http_status: Optional[int] = None,
         new_http_status: Optional[int] = None,
+        *,
+        previous_digest: Optional[str] = None,
+        legacy_digest: bool = False,
     ) -> list[ChangeEvent]:
         """
         Compare old vs new page state and return detected ChangeEvents.
@@ -147,7 +150,7 @@ class ChangeDetector:
         events: list[ChangeEvent] = []
 
         # ── PAGE_CREATED ──────────────────────────────────────────────
-        if old_text is None:
+        if old_text is None and previous_digest is None:
             events.append(ChangeEvent("PAGE_CREATED"))
             logger.debug("ChangeDetector: PAGE_CREATED")
 
@@ -168,10 +171,9 @@ class ChangeDetector:
                     }))
 
             # ── Content change ────────────────────────────────────────
-            old_norm = normalize_text(old_text)
-            new_norm = normalize_text(new_text)
-            old_hash = sha256_of(old_norm)
-            new_hash = sha256_of(new_norm)
+            # The original writer hashed unnormalized Markdown despite the column name.
+            old_hash = previous_digest or sha256_of(normalize_text(old_text or ""))
+            new_hash = sha256_of(new_text if legacy_digest else normalize_text(new_text))
 
             if old_hash != new_hash:
                 events.append(ChangeEvent("PAGE_CHANGED", {

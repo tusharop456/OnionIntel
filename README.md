@@ -39,6 +39,7 @@ $checks = @(
     'tests/test_security.py::TestDatabaseSecurity'
     'tests/test_security.py::TestChangeDetector'
     'tests/test_exporter.py'
+    'tests/test_snapshots.py'
     'tests/test_cti.py::test_sanitizers_threat_scrubbing'
 )
 & $python -m pytest -q @checks
@@ -57,6 +58,8 @@ The standard export can contain `report.md`, `pages/*.md` and `summary.json`. A 
 
 ## Limits worth investigating
 
-The [current integration](main.py) uses the previous snapshot title as the previous text in one comparison and supplies new indicators without reconstructing the previous set there. This can make unchanged material appear new. Verify change flags against source snapshots before drawing conclusions. A useful next test would feed the same synthetic article through the complete comparison twice and check for spurious changes.
+The [snapshot writer](modules/cti/snapshots.py) compares normalized body digests and per-snapshot indicator sets. A failed or blank extraction leaves a gap. A successful nonempty body with zero indicators can establish removals. [SQLite regressions](tests/test_snapshots.py) exercise both paths using synthetic data.
+
+Opening an older database adds a nullable comparison column. Back up the database first. Legacy rows have raw Markdown hashes, so whitespace changes can still register once at the transition. Legacy indicator recovery relies on matching page, run and observation time. Missing historical observations cannot be recovered. Protect the database because indicator values and context can be sensitive.
 
 The previous README identified the project as MIT licensed. This checkout has no standalone license file or copyright notice establishing the full terms. Confirm the terms with the maintainer before redistribution.
