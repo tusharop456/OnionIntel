@@ -4,6 +4,41 @@ A Python research tool for organizing threat intelligence into **local observati
 
 The repository includes network collection components. This walkthrough focuses on local analysis and synthetic fixtures. You can evaluate the safeguards below without running the collection CLI or connecting to any target.
 
+## When did the evidence change?
+
+[![Snapshot comparison showing a retained address, an addition, a removal and an inconclusive extraction](docs/assets/overview.png)](docs/assets/walkthrough.mp4)
+
+**[Watch the offline comparison (42 seconds)](docs/assets/walkthrough.mp4)** · [Animated preview](docs/assets/preview.gif) · [SQLite regression cases](tests/test_snapshots.py)
+
+A repeated observation produces zero new events. When the third extraction fails, the [snapshot writer](modules/cti/snapshots.py) keeps the second observation as its baseline. Only the fourth observation establishes a removal.
+
+These documentation reports arrange results from a synthetic, offline run in a temporary SQLite database. An external script formatted the evidence. No live sources were contacted.
+
+<details>
+<summary>Inspect the four steps behind the comparison</summary>
+
+![Sanitization and extraction of two documentation addresses](docs/assets/input.png)
+![SQLite snapshots with digest prefixes and indicator counts](docs/assets/records.png)
+![Repeated observation with no change events](docs/assets/repeat.png)
+![Missing extraction leaves the usable baseline intact](docs/assets/gap.png)
+
+</details>
+
+### Offline demonstration path
+
+```mermaid
+flowchart TD
+  A[Synthetic HTML] --> B[Sanitize HTML and read text]
+  B --> C[Extract indicators]
+  C --> D[Record snapshot]
+  E[Missing extraction] --> D
+  D <-->|Last usable baseline| F[(Temporary SQLite)]
+  C -->|Observations| F
+  D --> G[Compare complete records]
+  G -->|Change events| F
+  F --> H[External documentation report]
+```
+
 ## Follow one observation
 
 | Step | Evidence in the code |
